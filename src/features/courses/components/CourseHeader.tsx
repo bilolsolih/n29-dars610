@@ -1,4 +1,4 @@
-import IconAndText from "./IconAndText.tsx";
+import IconAndText from "../../common/components/IconAndText.tsx";
 
 function CourseHeader() {
   let rating = 4;
