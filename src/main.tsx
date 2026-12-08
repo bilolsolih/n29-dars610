@@ -6,6 +6,7 @@ import CoursesPage from "./features/courses/pages/CoursesPage.tsx";
 import CourseDetailPage from "./features/courses/pages/CoursesDetailPage.tsx";
 import {useState} from "react";
 import {PermissionsContext} from "./features/common/contexts/PermissionsContext.ts";
+import axios from "axios";
 
 export default function MainLayout() {
   const [permissions, setPermissions] = useState<Set<string>>(new Set());
@@ -37,7 +38,16 @@ const router = createBrowserRouter([
   {
     path: '/', element: <MainLayout/>, children: [
       {path: 'news', element: <NewsPage/>},
-      {path: 'courses', element: <CoursesPage/>},
+      {
+        path: 'courses', element: <CoursesPage/>, loader: async (_, __) => {
+          const response = await axios.get('http://10.10.1.190:8888/admin/author');
+          return response.data;
+        }, action: async (args) => {
+          const data = await args.request.formData();
+          const response = await axios.post('http://10.10.1.190:8888/admin/author', {fullName: data.get('fullName')});
+          return response.data;
+        },
+      },
       {path: 'courses/:id', element: <CourseDetailPage/>},
     ], errorElement: <ErrorPage/>
   },

@@ -1,23 +1,32 @@
-import {Link, useNavigate} from "react-router";
-import {useEffect} from "react";
+import {Form, useActionData, useLoaderData, useRevalidator} from "react-router";
+import {useRef} from "react";
+import axios from "axios";
 
 export default function CoursesPage() {
-  const navigate = useNavigate();
+  const data = useLoaderData();
+  const action = useActionData();
+  const form = useRef<HTMLFormElement | null>(null);
+  const revalidator = useRevalidator();
 
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      navigate('/newsss')
-    }, 3000)
-
-    return () => clearTimeout(timeoutId);
-  }, []);
+  if (action) {
+    form.current?.reset();
+  }
 
   return <>
-    <h1>Courses page</h1>
-    <main className="flex flex-col gap-4">
-      <Link to='/courses/1'>Course 1</Link>
-      <Link to='/courses/2'>Course 2</Link>
-      <Link to='/courses/3'>Course 3</Link>
-    </main>
+    <Form method={'post'} ref={form}>
+      <label>Full name:
+        <input type="text" name='fullName'/>
+      </label>
+      <button type='submit'>Create</button>
+    </Form>
+    {action && <p>Created</p>}
+    {data && data.map(x => <div key={x.id}>
+      <h1>{x.fullName}</h1>
+      <button onClick={async () => {
+        const response = await axios.delete('http://10.10.1.190:8888/admin/author/' + x.id);
+        await revalidator.revalidate();
+      }}>X
+      </button>
+    </div>)}
   </>
 }
